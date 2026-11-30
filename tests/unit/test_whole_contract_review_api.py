@@ -126,7 +126,10 @@ class WholeContractReviewApiTests(unittest.TestCase):
                 "metadata": {"law_name": "Labor Protection Act", "section": "24"},
             }]
 
-        with patch.dict("os.environ", {"WHOLE_CONTRACT_PLANNER_MAX_OUTPUT_TOKENS": "9000"}):
+        with patch.dict("os.environ", {
+            "WHOLE_CONTRACT_PLANNER_MAX_OUTPUT_TOKENS": "9000",
+            "WHOLE_CONTRACT_REVIEW_MAX_OUTPUT_TOKENS": "24000",
+        }):
             workflow = WholeContractReviewWorkflow(
                 gateway,
                 retriever=ClauseRetriever(retrieve),
@@ -145,7 +148,7 @@ class WholeContractReviewApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(len(gateway.requests), 2)
         self.assertEqual(gateway.requests[0].max_output_tokens, 9000)
-        self.assertEqual(gateway.requests[1].max_output_tokens, 16384)
+        self.assertEqual(gateway.requests[1].max_output_tokens, 24000)
         self.assertEqual(calls, [
             (search["query"], search["law_name"], 2),
             (search["query"], None, 2),
@@ -192,6 +195,8 @@ class WholeContractReviewApiTests(unittest.TestCase):
             payload["evidence_mappings"],
         )
         self.assertTrue(trace["legal_review"]["accepted"])
+        self.assertEqual(trace["legal_review"]["finish_reason"], "stop")
+        self.assertEqual(trace["legal_review"]["max_output_tokens"], 24000)
         for step in ("context_planning", "legal_review"):
             self.assertEqual(trace[step]["model"], "test/model")
             self.assertEqual(trace[step]["usage"]["total_tokens"], 130)

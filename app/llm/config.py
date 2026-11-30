@@ -99,10 +99,17 @@ def get_openrouter_settings() -> OpenRouterSettings:
 
 
 def get_whole_contract_planner_max_output_tokens() -> int:
+    return _read_output_token_limit("WHOLE_CONTRACT_PLANNER_MAX_OUTPUT_TOKENS", 8192)
+
+
+def get_whole_contract_review_max_output_tokens() -> int:
+    return _read_output_token_limit("WHOLE_CONTRACT_REVIEW_MAX_OUTPUT_TOKENS", 32768)
+
+
+def _read_output_token_limit(name: str, default: int) -> int:
     load_dotenv()
-    name = "WHOLE_CONTRACT_PLANNER_MAX_OUTPUT_TOKENS"
     try:
-        limit = int(os.getenv(name, "8192"))
+        limit = int(os.getenv(name, str(default)))
     except ValueError as error:
         raise ValueError(f"{name} must be a positive integer") from error
     if limit < 1:

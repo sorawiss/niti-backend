@@ -16,7 +16,7 @@ Rules:
 4. Preserve these assessment outcomes: compliant, potential_violation, and needs_more_evidence.
 5. A compliant or potential_violation assessment requires at least one citation.
 6. A needs_more_evidence assessment may have empty citations when no supplied source resolves the issue.
-7. Put the complete explanation in reasoning, including what information is missing for needs_more_evidence or how the clause should be corrected for potential_violation.
+7. Give a concise explanation in reasoning. State what information is missing for needs_more_evidence or how the clause should be corrected for potential_violation. Avoid quoting the full clause or statute.
 8. Every assessment must list supporting_contract_clause_ids. Include the clause being assessed and include every other contract clause materially used in the reasoning.
 9. Cite only source_id values present in UNIQUE_LEGAL_SOURCES. Do not invent law names, sections, facts, clause IDs, or source IDs.
 10. Any source in UNIQUE_LEGAL_SOURCES may support any clause. Choose sources whose text materially supports the assessment in the full contract context.

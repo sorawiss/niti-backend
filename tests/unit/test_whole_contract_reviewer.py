@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import AsyncMock
 
 from app.llm.errors import LLMInvalidResponseError
 from app.llm.models import LLMResponse, LLMUsage
@@ -58,6 +59,26 @@ def whole_review_json(
 
 
 class WholeContractReviewServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_length_finish_reason_reports_truncation(self) -> None:
+        gateway = FakeGateway([])
+        response = LLMResponse(
+            content='{"clause_reviews": [',
+            model="test/model",
+            finish_reason="length",
+        )
+        with unittest.mock.patch.object(
+            gateway, "generate", new=AsyncMock(return_value=response)
+        ):
+            result = await WholeContractReviewService(gateway).review(
+                make_preparation([make_clause_result("clause-0001")])
+            )
+
+        self.assertEqual(result.status, ReviewRunStatus.FAILED)
+        self.assertFalse(result.llm_debug.accepted)
+        self.assertEqual(result.llm_debug.error_code, "llm_output_truncated")
+        self.assertEqual(result.clause_reviews[0].error_code, "llm_output_truncated")
+        self.assertEqual(result.llm_debug.response.finish_reason, "length")
+
     async def test_single_request_contains_all_clauses_and_unique_sources(self) -> None:
         first = make_clause_result("clause-0001")
         second = make_clause_result(

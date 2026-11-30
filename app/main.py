@@ -38,7 +38,6 @@ async def lifespan(app: FastAPI):
     )
     app.state.whole_contract_review_service = WholeContractReviewWorkflow(
         llm_gateway,
-        max_output_tokens=16384,
     )
     try:
         yield

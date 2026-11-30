@@ -98,7 +98,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--max-query-chars", type=int, default=4000)
     parser.add_argument("--retrieval-concurrency", type=int, default=1)
-    parser.add_argument("--max-output-tokens", type=int, default=16384)
+    parser.add_argument(
+        "--max-output-tokens", type=int, help="Override the final review output budget."
+    )
     return parser.parse_args()
 
 

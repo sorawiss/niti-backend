@@ -76,7 +76,7 @@ class WholeContractReviewWorkflow(WholeContractReviewService):
         *,
         retriever: ClauseRetriever | None = None,
         law_catalog: Callable[[], tuple[str, ...]] = list_indexed_law_names,
-        max_output_tokens: int = 16384,
+        max_output_tokens: int | None = None,
     ) -> None:
         super().__init__(llm_gateway, max_output_tokens=max_output_tokens)
         self._planner_max_output_tokens = get_whole_contract_planner_max_output_tokens()
@@ -138,6 +138,8 @@ class WholeContractReviewWorkflow(WholeContractReviewService):
                     "validation_errors": result.llm_debug.validation_errors,
                     "request_id": review_response.request_id if review_response else None,
                     "model": review_response.model if review_response else None,
+                    "finish_reason": review_response.finish_reason if review_response else None,
+                    "max_output_tokens": self._max_output_tokens,
                     "usage": review_usage,
                 },
             }

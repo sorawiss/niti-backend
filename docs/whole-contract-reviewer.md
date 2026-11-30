@@ -24,14 +24,19 @@ useful opinion to add. It may use paragraphs or bullets to explain priorities,
 practical concerns, and uncertainty. `overall_summary` is a short recap.
 Clause-level assessments still use structured citations and clause references.
 
-## Planner output budget
+## Model output budgets
 
 The planner uses `WHOLE_CONTRACT_PLANNER_MAX_OUTPUT_TOKENS` from the
 environment or `.env`, with a default of `8192`. Restart the API or rerun
-the script after changing it. The reviewer's output budget is configured
-independently. In the trace, compare `context_planning.max_output_tokens`
-with `context_planning.usage.completion_tokens` and `finish_reason` when
-diagnosing a truncated response.
+the script after changing it. The final reviewer uses
+`WHOLE_CONTRACT_REVIEW_MAX_OUTPUT_TOKENS`, with a default of `32768`.
+The script's `--max-output-tokens` flag overrides the final review budget.
+
+When the provider reports `finish_reason=length` for the final review, the
+endpoint returns HTTP 200 with `status: "failed"` and
+`error_code: "llm_output_truncated"` on the clause reviews. Use the response
+body's `status` to tell whether a review succeeded. With `?debug=true`,
+`legal_review` includes the requested budget, token usage, and finish reason.
 
 ## Workflow trace
 

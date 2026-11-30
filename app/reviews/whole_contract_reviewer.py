@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.llm.base import LLMGateway
+from app.llm.config import get_whole_contract_review_max_output_tokens
 from app.llm.errors import LLMGatewayError
 from app.llm.models import LLMRequest, LLMResponse
 from app.reviews.models import (
@@ -45,8 +46,10 @@ class WholeContractReviewService:
         self,
         llm_gateway: LLMGateway,
         *,
-        max_output_tokens: int = 16384,
+        max_output_tokens: int | None = None,
     ) -> None:
+        if max_output_tokens is None:
+            max_output_tokens = get_whole_contract_review_max_output_tokens()
         if max_output_tokens < 1:
             raise ValueError("max_output_tokens must be at least 1")
         self._llm_gateway = llm_gateway
@@ -89,6 +92,15 @@ class WholeContractReviewService:
             )
 
         self._log_model_usage(response)
+
+        if response.finish_reason == "length":
+            return self._failed_result(
+                preparation,
+                unique_sources,
+                evidence_mappings,
+                error_code="llm_output_truncated",
+                response=response,
+            )
 
         try:
             generated = GeneratedWholeContractReview.model_validate_json(
